@@ -163,3 +163,14 @@ which S5 fills only for test, by design).
 - Not computed: paired ΔC (3DINO + clinical vs clinical) with a CI. This branch's S5
   has no paired comparison, and test predictions are only read by S5.
 
+
+## 2026-12-07: Background-chapter figures (branch `report-figures`)
+
+- `src/fig_background.py` → `figs/background/` (9 figures, PNG 300 dpi + PDF, 16 cm wide, ≥ 8 pt,
+  Okabe-Ito) + `README.md` with captions and provenance. CPU, ~1.5 min on the login node.
+- CT participant pid 213085 (train control, Siemens B30f, 1 mm slices, 5.5 L lungs); axial z = 68.
+  Radiological orientation asserted in code from the lobe labels (right lobes 12–14 on the image left).
+- Grid facts checked against the code: S8-full 1 mm = 400 × 320 px, 25 × 20 patches of 16 mm;
+  S8 masked scale 2 = 288 × 256 px at 1.25 mm, 18 × 16 patches of 20 mm; patch_lung = ≥ 50 % of the
+  S2 dilated mask.
+- Images are gitignored (patient data; the remote is public).
