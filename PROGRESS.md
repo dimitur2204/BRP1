@@ -173,4 +173,4 @@ which S5 fills only for test, by design).
 - Grid facts checked against the code: S8-full 1 mm = 400 × 320 px, 25 × 20 patches of 16 mm;
   S8 masked scale 2 = 288 × 256 px at 1.25 mm, 18 × 16 patches of 20 mm; patch_lung = ≥ 50 % of the
   S2 dilated mask.
-- Images are gitignored (patient data; the remote is public).
+- Images committed and pushed at the user's request (2026-12-07), overriding the earlier no-patient-data rule.

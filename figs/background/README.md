@@ -2,8 +2,8 @@
 
 Made by `src/fig_background.py` (`env/.venv/bin/python src/fig_background.py`, CPU, ~2 min).
 Each figure is here as `.png` (300 dpi) and `.pdf`, sized for one 16 cm column with 8 pt text.
-**The images are not committed** (`.gitignore`): the CT figures show patient data and
-the remote is public. Regenerate them with the command above.
+The images are committed (user decision 2026-12-07; NLST CT is public on TCIA). They show one
+participant's CT and individual follow-up, so regenerate rather than hand-edit them.
 
 ## Common provenance
 

@@ -17,8 +17,8 @@ gets the suggested captions and the provenance (pid, slices, windows, seeds).
   8 km_cohort      Kaplan-Meier cumulative incidence, whole cohort, numbers at risk
   9 pipeline       schematic of the frozen-encoder + Cox-probe approach
 
-The images show patient data: figs/background/*.png|pdf are gitignored and must not
-be committed (the remote is public).
+The images show one NLST participant's CT and individual follow-up times. They are
+committed to the public repo by the user's decision (2026-12-07; NLST CT is public on TCIA).
 
 Usage:
     env/.venv/bin/python src/fig_background.py                 # all figures -> figs/background/
@@ -633,8 +633,8 @@ def write_readme(out: Path, s: Scan, info: dict) -> None:
         "",
         "Made by `src/fig_background.py` (`env/.venv/bin/python src/fig_background.py`, CPU, ~2 min).",
         "Each figure is here as `.png` (300 dpi) and `.pdf`, sized for one 16 cm column with 8 pt text.",
-        "**The images are not committed** (`.gitignore`): the CT figures show patient data and",
-        "the remote is public. Regenerate them with the command above.",
+        "The images are committed (user decision 2026-12-07; NLST CT is public on TCIA). They show one",
+        "participant's CT and individual follow-up, so regenerate rather than hand-edit them.",
         "",
         "## Common provenance",
         "",

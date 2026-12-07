@@ -36,8 +36,3 @@ external/
 models/*.pth
 # third-party clone from the earlier DINOv2-3D-Med work (not used on this branch)
 ext/
-
-# Report figures show patient CT / individual outcomes; the remote is public -- regenerate with
-#   env/.venv/bin/python src/fig_background.py
-figs/background/*.png
-figs/background/*.pdf
