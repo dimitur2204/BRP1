@@ -1,29 +1,37 @@
-# Python virtual environment (~5.5GB) -- regenerate with:
-#   python3 -m venv env/.venv && env/.venv/bin/pip install numpy nibabel matplotlib \
-#     pandas scipy torch scikit-learn lifelines
-# (CUDA torch build for the sbatch jobs: `pip install torch`, no --index-url;
-# see PROGRESS.md for the CPU-vs-CUDA build history.)
-env/
+# Everything below is regenerated or downloaded; see README.md ("Data and environment").
+# Patterns have no trailing slash so they also match symlinks into the shared store.
 
-# Cached per-organ crops (~14GB) -- regenerate with src/cache_organ_crops.py
-# (reads data/pid_lists/subset_v1.csv, which IS tracked).
-data/organ_crops/
+# Python virtual environments (README: requirements.txt; slurm/setup_dino_env.sh for env/.venv-dino)
+env
 
-# Trained 3D CNN checkpoints -- regenerate via src/submit_stage3_cnn3d.sh
-models/*.pt
+# Data: per-participant tables and image caches are never committed (the repository is public).
+#   data/candidates.csv, data/cohort.csv       S1 / S3 (lungcancer/cohort/)
+#   data/cache/                                S2 / S7-SSL uint8 volume caches
+#   data/external/                             public NLST IDC-780 clinical package (TCIA)
+#   data/embeddings/                           frozen-encoder features (S6, S8, S10, S16)
+data/*
+!data/README.md
 
-# Slurm job logs -- ephemeral, recreated per job submission
-logs/*.out
-logs/*.err
+# Model runs, weights and third-party code (licences forbid redistribution)
+runs
+models
+external
+ext
 
-# Python
+# Per-participant comparison snapshot (regenerate: python -m lungcancer.compare.m1_collect)
+results/comparison/inputs/predictions.csv.gz
+
+# Slurm job logs
+logs/*
+!logs/.gitkeep
+
+# Python / editors
 __pycache__/
 *.pyc
-
-# Editor swap/undo files
+.pytest_cache/
 *.swp
 *.swo
 *.un~
 
-# Grad-CAM volumes (~254MB .nii.gz) -- regenerate via src/submit_stage6_saliency.sh
-data/saliency/
+# Local assistant settings
+.claude/

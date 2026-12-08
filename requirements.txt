@@ -1,0 +1,16 @@
+# env/.venv (Python 3.9): every stage except lungcancer/dino (see slurm/setup_dino_env.sh).
+#   python3 -m venv env/.venv && env/.venv/bin/pip install -r requirements.txt
+# Versions are the ones the results were produced with.
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.3.3
+nibabel==5.3.3
+matplotlib==3.9.4
+scikit-learn==1.5.2
+scikit-survival==0.23.1
+lifelines==0.30.0
+torch==2.8.0            # CUDA build for the GPU stages: see pytorch.org for the index URL
+transformers==4.56.2    # DINOv3 / MedDINOv3 (S8, S10, S15, S16)
+safetensors==0.7.0
+omegaconf==2.3.1        # 3DINO config loading (S6)
+PyYAML==6.0.3

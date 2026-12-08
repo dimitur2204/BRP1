@@ -1,34 +1,22 @@
-**Always read `PLAN.md` (staged plan + status) and `PROGRESS.md` (detailed
-running log of what was built/found/decided) before starting work.** Update
-both after any real progress — don't duplicate their content here.
+`main` is the consolidated code of the lung-cancer project (2026-12-08). Read `README.md`
+(layout, provenance) and the relevant `docs/design/*.md` before changing a stage, and keep that
+design doc in sync with the code. `docs/history/` holds the original branches' PLAN/PROGRESS logs;
+they are an archive, so don't edit them.
 
-Current project: heart radiomics → lung-cancer risk (DeepSurv + Cox/RSF
-baselines → KM), stages `R0`–`R7` in `PLAN.md`. The earlier multi-organ CNN
-pipeline (`src/stage{1..6}_*`) is finished; its PLAN/PROGRESS are in git
-history (commit `eb3b89b`).
-
-- Do not run sbatch scripts or anything on Slurm, do the scripts and tell me to run them.
-- `env/.venv` — a Python **3.9** venv (gitignored, ~5.5GB), *not* one of
-  the repo's other conda envs (those are pinned to older/incompatible
-  tooling). Regenerate: `python3 -m venv env/.venv && env/.venv/bin/pip
-  install numpy nibabel matplotlib pandas scipy torch scikit-learn lifelines
-  pyradiomics==3.1.0 SimpleITK scikit-survival neuroCombat shap`
-  (pyradiomics 3.1.0 ships a cp39 wheel — don't bump Python without checking).
-- Never enumerate/`ls`/`find` the full `derived/totalseg_fullres/` tree
-  (~55k folders) — only ever look up specific `{pid}_yr0` paths by name.
-- Clinical CSVs (`meta/nlst_780/*.csv`: age, sex, smoking, ctab findings)
-  are owner-only (`mer`) — unreadable until the mentor grants access. Don't
-  work around this (e.g. via the world-readable `.zip` copies). `nlst.csv` is
-  IDC series metadata only (no age/sex/smoking); its `SeriesDescription`
-  encodes acquisition params (kernel, kVp, mA, slice thickness).
-- `src/organs.py` — shared organ definitions, TotalSegmentator label map
-  (heart = 51), mask/crop geometry (reused verbatim from the mentor's `code/`
-  scripts).
-- `src/r{N}_*.py`, `src/submit_r{N}_*.sh` — radiomics stages; follow the
-  CLI style of the existing `src/stage*` scripts.
-- `data/pid_lists/heart_cohort_v1.csv` (built in R0; enriched cohort, 6,373
-  pids) is the source of truth for the radiomics project.
-  `data/pid_lists/subset_v1.csv` (400 pids) belongs to the old CNN pipeline.
-- `data/organ_crops/`, `data/saliency/`, `env/`, `models/*.pt`,
-  `logs/*.out`/`*.err` are gitignored (regenerable/large) — see `.gitignore`
-  for exact regeneration commands.
+- Do not run sbatch scripts or anything on Slurm. Write the scripts and tell the user what to run.
+- Run every script as a module from the repo root: `env/.venv/bin/python -m lungcancer.<part>.<script>`.
+  `env/.venv` is Python 3.9 (`requirements.txt`). The 3D DINO stages (`lungcancer/dino`) use
+  `env/.venv-dino` (`slurm/setup_dino_env.sh`). Importing torch from BeeGFS takes ~1 min on the login node.
+- Never enumerate/`ls`/`find` the `derived/totalseg_fullres/` or `derived/ct_1x1x2mm/` trees
+  (tens of thousands of entries). Only look up specific `{pid}_yr0` paths by name.
+- Clinical CSVs under `meta/nlst_780/` are owner-only (`mer`). Don't work around this. The outcome
+  source is the public TCIA IDC-780 `prsn` table in `data/external/`.
+- `lungcancer/nlst.py` defines all paths and the input (lung labels, grids, HU window, uint8 encoding,
+  QC thresholds, split seed). `data/cohort.csv` (S3) is the single source of truth for training and
+  evaluation.
+- Test-set discipline: only `lungcancer/evaluation/s5_evaluate.py` and `lungcancer/compare/` read
+  test predictions. Choose everything else on val.
+- Never commit per-participant data (`data/`, predictions, CT images with pids): the repository is public.
+- `data/`, `runs/`, `models/`, `external/`, `ext/`, `env/` are gitignored; on GenomeDK they are
+  symlinks into `/faststorage/project/aura_thymus/student_store/` (write-once outputs: `lungcancer/store.py`).
+- Run `env/.venv/bin/python -m unittest discover -s tests` after touching `model.py`, S4, S5 or the probes.

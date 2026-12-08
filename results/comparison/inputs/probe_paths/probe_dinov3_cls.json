@@ -1,0 +1,9 @@
+{
+ "feature_set": "cls",
+ "clinical": false,
+ "n_features": 1024,
+ "alpha": 0.0021241640867017612,
+ "nonzero": 161,
+ "val_c": 0.7349489658228675,
+ "train_c": 0.7541085619916327
+}

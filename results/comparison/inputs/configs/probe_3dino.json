@@ -1,0 +1,17 @@
+{
+  "features": "/faststorage/project/aura_thymus/student_pipeline/data/embeddings/3dino.npz",
+  "feature_set": "cls_patch",
+  "clinical": false,
+  "l1_ratio": 0.5,
+  "n_alphas": 50,
+  "run_name": "probe_3dino_cls_patch",
+  "cohort": "/faststorage/project/aura_thymus/student_pipeline/data/cohort.csv",
+  "runs_dir": "/faststorage/project/aura_thymus/student_pipeline/runs",
+  "n_features": 2048,
+  "alpha": 0.006753213625059396,
+  "nonzero": 143,
+  "val_c": 0.7290913274567566,
+  "train_c": 0.7531293017687888,
+  "n_train": 11442,
+  "events_train": 724
+}

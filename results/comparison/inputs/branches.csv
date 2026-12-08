@@ -1,0 +1,13 @@
+branch,commit,last_commit
+cnn3d-lungs-cox,2c89c2f,2026-10-05 add curves after training
+ssl-foundation-probe,dbacce7,2026-10-26 feat(ssl): D1 run -- frozen 3DINO features match the CNN on test
+ssl-dinov3-slices,ea75eec,2026-10-27 docs(ssl): DINOv3 scale-1 control and paired delta-C -- no significant test difference
+cnn3d-sybil-grid,ea75eec,2026-10-27 docs(ssl): DINOv3 scale-1 control and paired delta-C -- no significant test difference
+origin/ssl-dino,6a0e77a,"2026-10-27 feat(ssl): D6 fine-tuning (S12) + results, thymus score (S11), move to plamen_pipeline folder"
+origin/cnn-clinical-cox,f4f00b5,"2026-10-28 docs: joint seeds 1-2 and 3-seed ensemble (dC +0.043, CI > 0)"
+cnn3d-lungs-sternum,7382553,2026-10-05 feat: updated learning curves
+heart-radiomics,a5c0fc8,2026-09-27 feat: heart radiomics -> lung-cancer risk pipeline (R0-R5)
+thymus-heart-aging,2163e64,"2026-09-27 research(results): final-model HR table, test tertiles and time-dependent AUC for the report"
+cnn-organ-sweep,eb3b89b,2026-09-26 feat: Stage 6 Grad-CAM saliency; final CNN-pipeline PLAN/PROGRESS
+main,b423d60,2026-09-26 docs: pivot to heart radiomics plan; update CLAUDE.md
+autoresearch-hidden-signals,34778f9,2026-10-30 research(paper): Frozen natural-image features see emphysema before the radiology report -- first draft

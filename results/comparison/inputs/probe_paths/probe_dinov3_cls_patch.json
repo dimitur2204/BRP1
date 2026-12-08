@@ -1,0 +1,9 @@
+{
+ "feature_set": "cls_patch",
+ "clinical": false,
+ "n_features": 2048,
+ "alpha": 0.004101118777970453,
+ "nonzero": 112,
+ "val_c": 0.7390396541095793,
+ "train_c": 0.7377282563255128
+}

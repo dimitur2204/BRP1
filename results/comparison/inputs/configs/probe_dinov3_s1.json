@@ -1,0 +1,17 @@
+{
+  "features": "data/embeddings/dinov3_slices_s1.npz",
+  "feature_set": "cls",
+  "clinical": false,
+  "l1_ratio": 0.5,
+  "n_alphas": 50,
+  "run_name": "probe_dinov3s1_cls",
+  "cohort": "/faststorage/project/aura_thymus/student_pipeline/.claude/worktrees/dinov3-slices/data/cohort.csv",
+  "runs_dir": "/faststorage/project/aura_thymus/student_pipeline/.claude/worktrees/dinov3-slices/runs",
+  "n_features": 1024,
+  "alpha": 0.006372626141091319,
+  "nonzero": 51,
+  "val_c": 0.7305742019606897,
+  "train_c": 0.7132064236980974,
+  "n_train": 11442,
+  "events_train": 724
+}

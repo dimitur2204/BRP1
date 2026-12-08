@@ -1,0 +1,17 @@
+{
+  "features": "data/embeddings/dinov3_slices.npz",
+  "feature_set": "patch",
+  "clinical": false,
+  "l1_ratio": 0.5,
+  "n_alphas": 50,
+  "run_name": "probe_dinov3_patch",
+  "cohort": "/faststorage/project/aura_thymus/student_pipeline/.claude/worktrees/dinov3-slices/data/cohort.csv",
+  "runs_dir": "/faststorage/project/aura_thymus/student_pipeline/.claude/worktrees/dinov3-slices/runs",
+  "n_features": 1024,
+  "alpha": 0.0026144699945310026,
+  "nonzero": 107,
+  "val_c": 0.740173115655689,
+  "train_c": 0.7440406724945098,
+  "n_train": 11442,
+  "events_train": 724
+}
