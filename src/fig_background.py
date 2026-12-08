@@ -584,38 +584,37 @@ def fig8_km(cohort: pd.DataFrame, out: Path) -> dict:
 
 
 def fig9_pipeline(out: Path) -> None:
-    fig = plt.figure(figsize=(WIDTH, 0.30 * WIDTH))
+    fig = plt.figure(figsize=(WIDTH, 0.36 * WIDTH))
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, 100), ax.set_ylim(0, 30)
+    ax.set_xlim(0, 100), ax.set_ylim(0, 36)
     ax.axis("off")
+    Y, H = 16, 12                                               # main row
     boxes = [  # (x, y, w, h, text, colour)
-        (0.5, 14, 11, 9, "CT\n(baseline,\nT0)", OI["grey"]),
-        (15, 14, 15, 9, "lung mask\n+ lung window\n[−1350, 150] HU", OI["sky"]),
-        (33.5, 14, 17, 9, "frozen encoder\nDINOv3 / 3DINO /\nMedDINOv3", OI["blue"]),
-        (54, 14, 12, 9, "embedding\nvector", OI["sky"]),
-        (69.5, 14, 15, 9, "elastic-net\nCox probe", OI["orange"]),
-        (88, 14, 11.5, 9, "risk\nscore", OI["orange"]),
-        (69.5, 1.5, 15, 7, "clinical variables\n(age, sex,\nsmoking)", OI["grey"]),
-        (88, 1.5, 11.5, 7, "C-index", OI["green"]),
+        (0.5, Y, 11, H, "CT\n(baseline,\nT0)", OI["grey"]),
+        (14.5, Y, 17, H, "lung mask\n(or whole chest)\n+ lung window\n[−1350, 150] HU", OI["sky"]),
+        (35, Y, 16, H, "frozen encoder\nDINOv3 / 3DINO /\nMedDINOv3", OI["blue"]),
+        (54, Y, 12, H, "embedding\nvector", OI["sky"]),
+        (69.5, Y, 15, H, "elastic-net\nCox probe", OI["orange"]),
+        (88, Y, 11.5, H, "risk\nscore", OI["orange"]),
+        (66.5, 1.0, 21, 10.5, "clinical variables\n(age, sex, smoking;\n+ lung volume,\nlung density)", OI["grey"]),
+        (90, 1.0, 9.5, 10.5, "C-index", OI["green"]),
     ]
-    centres = {}
     for x, y, w, h, txt, col in boxes:
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3,rounding_size=1.0",
                                     fc=matplotlib.colors.to_rgba(col, 0.18), ec=col, lw=1.0))
         ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center", fontsize=8)
-        centres[txt.split("\n")[0]] = (x, y, w, h)
 
     def arrow(p, q, ls="-"):
         ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=10, lw=0.9, color="black", ls=ls,
                                      shrinkA=2, shrinkB=2))
-    row = [b for b in boxes if b[1] == 14]
+    row = [b for b in boxes if b[1] == Y]
     for a, b in zip(row[:-1], row[1:]):
-        arrow((a[0] + a[2] + 0.3, 18.5), (b[0] - 0.3, 18.5))
-    arrow((77, 8.8), (77, 13.7), ls="--")                       # clinical -> probe (optional)
-    arrow((93.75, 13.7), (93.75, 8.8))                          # risk -> C-index
-    ax.text(42, 27, "pretrained elsewhere, weights kept fixed", ha="center", va="center", fontsize=8,
-            color=OI["blue"], style="italic")
-    ax.text(77, 27, "fitted on the train split,\npenalty chosen on val", ha="center", va="center",
+        arrow((a[0] + a[2] + 0.3, Y + H / 2), (b[0] - 0.3, Y + H / 2))
+    arrow((77, 11.8), (77, Y - 0.3), ls="--")                  # clinical -> probe (optional)
+    arrow((94.75, Y - 0.3), (94.75, 11.8))                      # risk -> C-index
+    ax.text(43, 32, "self-supervised, no cancer labels;\nweights fixed while the probe is fitted",
+            ha="center", va="center", fontsize=8, color=OI["blue"], style="italic")
+    ax.text(77, 32, "fitted on the train split,\npenalty chosen on val", ha="center", va="center",
             fontsize=8, color="#8a5a00", style="italic")
     save(fig, out, "pipeline")
 
@@ -770,8 +769,10 @@ def write_readme(out: Path, s: Scan, info: dict) -> None:
         "frozen, self-supervised image encoder; the resulting embedding (optionally with clinical variables)",
         "feeds an elastic-net Cox model, whose risk score is evaluated with Harrell's C-index.*",
         "",
-        "No data. Note: the full-CT DINOv3 variants (S8-full) skip the lung mask; the box says \"lung mask\"",
-        "for the main (masked) setting.",
+        "No data. The preprocessing box covers both input settings: lung-masked (S2/S8) and whole chest",
+        "(S8-full). The clinical box lists the clinical-5 set: age, sex, smoking, lung volume, lung density.",
+        "The encoders were trained self-supervised (no cancer labels); their weights stay fixed while the",
+        "Cox probe is fitted.",
         "",
     ]
     (out / "README.md").write_text("\n".join(lines))

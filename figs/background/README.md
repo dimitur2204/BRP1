@@ -134,5 +134,7 @@ Suggested caption: *Overview of the approach. The lung-windowed, lung-masked CT 
 frozen, self-supervised image encoder; the resulting embedding (optionally with clinical variables)
 feeds an elastic-net Cox model, whose risk score is evaluated with Harrell's C-index.*
 
-No data. Note: the full-CT DINOv3 variants (S8-full) skip the lung mask; the box says "lung mask"
-for the main (masked) setting.
+No data. The preprocessing box covers both input settings: lung-masked (S2/S8) and whole chest
+(S8-full). The clinical box lists the clinical-5 set: age, sex, smoking, lung volume, lung density.
+The encoders were trained self-supervised (no cancer labels); their weights stay fixed while the
+Cox probe is fitted.
