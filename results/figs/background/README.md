@@ -61,11 +61,14 @@ Bone band 300–1900 HU is a textbook approximation, not measured here.
 
 ### 4. `lung_mask` — lobe segmentation and model input region
 
-Suggested caption: *TotalSegmentator lobe segmentation overlaid on the axial slice (right lung:
-upper, middle, lower lobe; left lung: upper, lower lobe). The blue outline is the lung mask dilated
-by 5 mm, the region the models see; everything outside it is set to a constant.*
+Suggested caption: *Lung segmentation and model input region. (a) Axial slice in the lung window
+([−1350, 150] HU). (b) The same slice with the TotalSegmentator lobe segmentation overlaid (right
+lung: upper, middle, lower lobe; left lung: upper, lower lobe). The blue outline is the lung mask
+dilated by 5 mm, the region the models see; everything outside it is set to a constant.*
 
-Provenance: z = 68; overlay alpha 0.45. The outline is the real S2 model input mask
+Provenance: z = 68, the same slice in both panels, cropped to the body; window [−1350, 150] HU.
+Orientation labels and the 2 cm scale bar are on (a) only; both panels have the same scale.
+(b): lobe overlay alpha 0.45, thin white outline of the undilated lobes. The blue outline is the real S2 model input mask
 (`data/cache/lungs_u8.npy` > 0: lobes resampled to 2.5 mm, ≥ 0.5, binary dilation 2 voxels = 5 mm
 with the 6-connected element), mapped back to the native slice by nearest neighbour (as in S8-full).
 

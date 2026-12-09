@@ -10,7 +10,7 @@ gets the suggested captions and the provenance (pid, slices, windows, seeds).
   1 ct_views       axial / coronal / sagittal lung-window slices, 2 cm scale bar
   2 ct_windows     one axial slice: full HU range, soft tissue (W400/L40), our lung window
   3 hu_histogram   HU histogram of the whole scan, lung voxels overlaid
-  4 lung_mask      TotalSegmentator lobes + the 5 mm-dilated S2 mask outline (model input region)
+  4 lung_mask      (a) the axial slice; (b) TotalSegmentator lobes + the 5 mm-dilated S2 mask outline
   5 ssl_views      DINO-style global / local augmented crops of one slice
   6 vit_patches    16-px patch grid: S8-full 1 mm/px vs S8 masked 1.25 mm/px (scale 2)
   7 censoring      swimmer plot of 15 sampled participants
@@ -329,19 +329,29 @@ def fig4_mask(s: Scan, out: Path) -> dict:
     rgba = np.zeros(seg.shape + (4,))
     for lab, (_, col) in LOBES.items():
         rgba[seg == lab] = (*matplotlib.colors.to_rgb(col), 0.45)
-    fig, ax = plt.subplots(figsize=(WIDTH * 0.62, WIDTH * 0.62 * img.shape[0] / img.shape[1]))
-    ax.imshow(img, cmap="gray", vmin=0, vmax=1, interpolation="lanczos")
-    ax.imshow(rgba, interpolation="nearest")
-    ax.contour(dil.astype(float), levels=[0.5], colors=[OI["blue"]], linewidths=1.0)
+    # (a) the lung-window slice alone, (b) the same slice with lobes + model input outline;
+    # the legend (for b) sits below the two panels
+    gap, top_in, leg_in = 0.03, 0.18, 0.48          # panel gap (fraction of a panel), label + legend space (in)
+    h_img = WIDTH / (2 + gap) * img.shape[0] / img.shape[1]
+    H = h_img + top_in + leg_in
+    fig, axs = plt.subplots(1, 2, figsize=(WIDTH, H))
+    fig.subplots_adjust(left=0, right=1, top=1 - top_in / H, bottom=leg_in / H, wspace=gap)
+    for ax in axs:
+        ax.imshow(img, cmap="gray", vmin=0, vmax=1, interpolation="lanczos")
+        off(ax)
+    a, b = axs
+    b.imshow(rgba, interpolation="nearest")
+    b.contour(dil.astype(float), levels=[0.5], colors=[OI["blue"]], linewidths=1.0)
     # thin outlines of each lobe so boundaries remain visible under the overlay
-    ax.contour(np.isin(seg, LUNG_LABELS).astype(float), levels=[0.5], colors="white", linewidths=0.4)
-    off(ax)
-    orient(ax, "R", "L", "A", "P")
-    scale_bar(ax, 20, 1.0)
+    b.contour(np.isin(seg, LUNG_LABELS).astype(float), levels=[0.5], colors="white", linewidths=0.4)
+    orient(a, "R", "L", "A", "P")
+    scale_bar(a, 20, 1.0)
+    panel_label(a, "a")
+    panel_label(b, "b")
     handles = [Patch(facecolor=LOBES[k][1], alpha=0.7, label=LOBES[k][0]) for k in (12, 13, 14, 10, 11)]
-    handles.append(matplotlib.lines.Line2D([], [], color=OI["blue"], lw=1.0, label="model input region\n(lungs + 5 mm)"))
-    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, borderaxespad=0,
-              handlelength=1.4)
+    handles.append(matplotlib.lines.Line2D([], [], color=OI["blue"], lw=1.0, label="model input region (lungs + 5 mm)"))
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, (leg_in - 0.06) / H), ncol=3, frameon=False,
+               borderaxespad=0, handlelength=1.4, columnspacing=1.2)
     save(fig, out, "lung_mask")
     vox_dil = int(dil.sum())
     return dict(dilated_px=vox_dil, lobe_px=int(np.isin(seg, LUNG_LABELS).sum()))
@@ -695,11 +705,14 @@ def write_readme(out: Path, s: Scan, info: dict) -> None:
         "",
         "### 4. `lung_mask` — lobe segmentation and model input region",
         "",
-        "Suggested caption: *TotalSegmentator lobe segmentation overlaid on the axial slice (right lung:",
-        "upper, middle, lower lobe; left lung: upper, lower lobe). The blue outline is the lung mask dilated",
-        "by 5 mm, the region the models see; everything outside it is set to a constant.*",
+        "Suggested caption: *Lung segmentation and model input region. (a) Axial slice in the lung window",
+        "([−1350, 150] HU). (b) The same slice with the TotalSegmentator lobe segmentation overlaid (right",
+        "lung: upper, middle, lower lobe; left lung: upper, lower lobe). The blue outline is the lung mask",
+        "dilated by 5 mm, the region the models see; everything outside it is set to a constant.*",
         "",
-        f"Provenance: z = {s.z}; overlay alpha 0.45. The outline is the real S2 model input mask",
+        f"Provenance: z = {s.z}, the same slice in both panels, cropped to the body; window [−1350, 150] HU.",
+        "Orientation labels and the 2 cm scale bar are on (a) only; both panels have the same scale.",
+        "(b): lobe overlay alpha 0.45, thin white outline of the undilated lobes. The blue outline is the real S2 model input mask",
         "(`data/cache/lungs_u8.npy` > 0: lobes resampled to 2.5 mm, ≥ 0.5, binary dilation 2 voxels = 5 mm",
         f"with the 6-connected element), mapped back to the native slice by nearest neighbour (as in S8-full).",
         "",
