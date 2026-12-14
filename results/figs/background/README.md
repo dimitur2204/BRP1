@@ -59,18 +59,30 @@ Scan range -1024 to 3071 HU (0 voxels below −1400; the
 spike at −1024 HU is the padding outside the reconstruction circle).
 Bone band 300–1900 HU is a textbook approximation, not measured here.
 
-### 4. `lung_mask` — lobe segmentation and model input region
+### 4. `lung_mask` — lobe segmentation and model input
 
-Suggested caption: *Lung segmentation and model input region. (a) Axial slice in the lung window
+Suggested caption: *Lung segmentation and model input. (a) Axial slice in the lung window
 ([−1350, 150] HU). (b) The same slice with the TotalSegmentator lobe segmentation overlaid (right
 lung: upper, middle, lower lobe; left lung: upper, lower lobe). The blue outline is the lung mask
-dilated by 5 mm, the region the models see; everything outside it is set to a constant.*
+dilated by 5 mm, the region the models see. (c) What the model actually receives at this position:
+the CT resampled to 2.5 mm voxels and set to 0 (black) outside the dilated mask.*
 
-Provenance: z = 68, the same slice in both panels, cropped to the body; window [−1350, 150] HU.
-Orientation labels and the 2 cm scale bar are on (a) only; both panels have the same scale.
+Provenance: z = 68, the same slice in (a) and (b), cropped to the body; window [−1350, 150] HU.
+Orientation labels and the 2 cm scale bar are on (a) only; all three panels have the same scale
+and the same radiological orientation (rows anterior → posterior, columns patient right → left).
 (b): lobe overlay alpha 0.45, thin white outline of the undilated lobes. The blue outline is the real S2 model input mask
 (`data/cache/lungs_u8.npy` > 0: lobes resampled to 2.5 mm, ≥ 0.5, binary dilation 2 voxels = 5 mm
 with the 6-connected element), mapped back to the native slice by nearest neighbour (as in S8-full).
+(c): `data/cache/lungs_u8.npy` row 14858 (this participant's `row` in `data/cohort.csv`),
+cache z-index 60 of 0–127: the 2.5 mm slice whose centre is nearest to native slice
+z = 68 (index = round((z − offset_z) / 1.25), offset = lung-bbox centre − (grid − 1) / 2 × step, as in
+S2), 0.75 mm from it. Shown as stored: uint8 0–255 on a linear grey scale, 0 (outside the
+mask, and outside the 360 × 320 mm box) black, 1–255 = [−1350, 150] HU. Upscaled ×10 by nearest
+neighbour (np.kron), no smoothing, and placed by its physical extent on the same 1 mm display grid
+as (a)/(b). Check: sampling (c) at every display pixel gives (b)'s mask on 99.63% of pixels;
+the script asserts the rest are pixels exactly on a 2.5 mm voxel edge (rounding ties).
+At 16 cm each panel is 5.2 cm wide (a 324 mm wide field), so one 2.5 mm voxel prints
+at about 0.4 mm: visible as steps along the mask edge rather than as a grid.
 
 ### 5. `ssl_views` — self-supervised views
 

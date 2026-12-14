@@ -10,7 +10,8 @@ gets the suggested captions and the provenance (pid, slices, windows, seeds).
   1 ct_views       axial / coronal / sagittal lung-window slices, 2 cm scale bar
   2 ct_windows     one axial slice: full HU range, soft tissue (W400/L40), our lung window
   3 hu_histogram   HU histogram of the whole scan, lung voxels overlaid
-  4 lung_mask      (a) the axial slice; (b) TotalSegmentator lobes + the 5 mm-dilated S2 mask outline
+  4 lung_mask      (a) the axial slice; (b) TotalSegmentator lobes + the 5 mm-dilated S2 mask outline;
+                   (c) the model input itself (S2 cache, 2.5 mm voxels)
   5 ssl_views      DINO-style global / local augmented crops of one slice
   6 vit_patches    16-px patch grid: S8-full 1 mm/px vs S8 masked 1.25 mm/px (scale 2)
   7 censoring      swimmer plot of 15 sampled participants
@@ -321,6 +322,25 @@ def fig3_histogram(s: Scan, out: Path) -> dict:
                 n_below=n_below, hu_min=int(all_hu.min()), hu_max=int(all_hu.max()))
 
 
+def cache_slice_display(s: Scan, rr: slice, cc: slice, up: int = 10):
+    """The S2 model input (cache, 2.5 mm) at the cache z nearest to the native slice s.z,
+    radiological view, upscaled `up` x by nearest neighbour (np.kron: blocks, no smoothing),
+    with its imshow extent in the cropped native display's pixel coordinates (1 px = 1 mm)."""
+    vol, offset = s.cache_volume()
+    step = SPACING_MM / s.vox                                  # native voxels per cache voxel
+    cz = int(np.rint((s.z - offset[2]) / step[2]))             # as masked_s2_slice (fig 6)
+    dz_mm = abs(offset[2] + cz * step[2] - s.z) * s.vox[2]
+    v = vol[:, :, cz].T[::-1, ::-1]                            # (Y, X) = (128, 144), rows A->P, cols R->L
+    big = np.kron(v, np.ones((up, up), dtype=np.uint8))
+    nx, ny = s.hu.shape[:2]
+    # native x -> display col nx-1-x; cache voxel i centres on native x = offset_x + i * step_x
+    left = (nx - 1 - offset[0] - (GRID[0] - 1) * step[0]) - step[0] / 2 - cc.start
+    right = (nx - 1 - offset[0]) + step[0] / 2 - cc.start
+    top = (ny - 1 - offset[1] - (GRID[1] - 1) * step[1]) - step[1] / 2 - rr.start
+    bottom = (ny - 1 - offset[1]) + step[1] / 2 - rr.start
+    return big, (left, right, bottom, top), cz, dz_mm
+
+
 def fig4_mask(s: Scan, out: Path) -> dict:
     rr, cc = body_crop(s)
     img = lung_window(s.axial(s.hu))[rr, cc]
@@ -329,32 +349,54 @@ def fig4_mask(s: Scan, out: Path) -> dict:
     rgba = np.zeros(seg.shape + (4,))
     for lab, (_, col) in LOBES.items():
         rgba[seg == lab] = (*matplotlib.colors.to_rgb(col), 0.45)
-    # (a) the lung-window slice alone, (b) the same slice with lobes + model input outline;
-    # the legend (for b) sits below the two panels
+    inp, ext, cz, dz_mm = cache_slice_display(s, rr, cc)
+    # check (c)'s placement: sampling the placed input at every native pixel centre must give
+    # the same "inside the mask" pixels as the outline in (b). The only allowed differences are
+    # pixels whose centre lies exactly on a 2.5 mm voxel edge (a tie: (b) rounds half to even)
+    hgt, wid = img.shape
+    fc = (np.arange(wid) - ext[0]) / (ext[1] - ext[0]) * GRID[0]          # position in cache voxels
+    fr = (np.arange(hgt) - ext[3]) / (ext[2] - ext[3]) * GRID[1]
+    up = inp.shape[1] // GRID[0]                                         # display upscale factor
+    ci, ri = np.floor(fc + 1e-9).astype(int) * up, np.floor(fr + 1e-9).astype(int) * up
+    okc, okr = (ci >= 0) & (ci < inp.shape[1]), (ri >= 0) & (ri < inp.shape[0])
+    placed = np.zeros_like(dil)
+    placed[np.ix_(okr, okc)] = inp[np.ix_(ri[okr], ci[okc])] > 0
+    on_edge = (np.abs(fr - np.rint(fr)) < 1e-6)[:, None] | (np.abs(fc - np.rint(fc)) < 1e-6)[None, :]
+    agree = float((placed == dil).mean())
+    assert not (placed != dil)[~on_edge].any(), "panel (c) is misplaced relative to (b)'s mask outline"
+    # (a) the lung-window slice alone, (b) the same slice with lobes + model input outline,
+    # (c) the model input itself (S2 cache); the legend (for b) sits below the three panels
     gap, top_in, leg_in = 0.03, 0.18, 0.48          # panel gap (fraction of a panel), label + legend space (in)
-    h_img = WIDTH / (2 + gap) * img.shape[0] / img.shape[1]
+    h_img = WIDTH / (3 + 2 * gap) * hgt / wid
     H = h_img + top_in + leg_in
-    fig, axs = plt.subplots(1, 2, figsize=(WIDTH, H))
+    fig, axs = plt.subplots(1, 3, figsize=(WIDTH, H))
     fig.subplots_adjust(left=0, right=1, top=1 - top_in / H, bottom=leg_in / H, wspace=gap)
-    for ax in axs:
+    a, b, c = axs
+    for ax in (a, b):
         ax.imshow(img, cmap="gray", vmin=0, vmax=1, interpolation="lanczos")
+    c.set_facecolor("black")                        # outside the cache box: also "0 = outside the mask"
+    c.imshow(inp, cmap="gray", vmin=0, vmax=255, interpolation="nearest", extent=ext)
+    for ax in axs:
+        ax.set_xlim(-0.5, wid - 0.5), ax.set_ylim(hgt - 0.5, -0.5)
         off(ax)
-    a, b = axs
     b.imshow(rgba, interpolation="nearest")
     b.contour(dil.astype(float), levels=[0.5], colors=[OI["blue"]], linewidths=1.0)
     # thin outlines of each lobe so boundaries remain visible under the overlay
     b.contour(np.isin(seg, LUNG_LABELS).astype(float), levels=[0.5], colors="white", linewidths=0.4)
     orient(a, "R", "L", "A", "P")
     scale_bar(a, 20, 1.0)
-    panel_label(a, "a")
-    panel_label(b, "b")
+    for ax, k in zip(axs, "abc"):
+        panel_label(ax, k)
     handles = [Patch(facecolor=LOBES[k][1], alpha=0.7, label=LOBES[k][0]) for k in (12, 13, 14, 10, 11)]
     handles.append(matplotlib.lines.Line2D([], [], color=OI["blue"], lw=1.0, label="model input region (lungs + 5 mm)"))
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, (leg_in - 0.06) / H), ncol=3, frameon=False,
                borderaxespad=0, handlelength=1.4, columnspacing=1.2)
     save(fig, out, "lung_mask")
-    vox_dil = int(dil.sum())
-    return dict(dilated_px=vox_dil, lobe_px=int(np.isin(seg, LUNG_LABELS).sum()))
+    print(f"  (c): cache row {s.row}, z-index {cz}, {dz_mm:.2f} mm from native z {s.z}; "
+          f"placement agrees with (b) on {agree:.2%} of pixels (the rest are voxel-edge ties); panel {WIDTH / (3 + 2 * gap) / CM:.2f} x "
+          f"{h_img / CM:.2f} cm, crop {wid} x {hgt} mm", flush=True)
+    return dict(dilated_px=int(dil.sum()), lobe_px=int(np.isin(seg, LUNG_LABELS).sum()), cache_row=s.row,
+                cache_z=cz, cache_dz_mm=round(dz_mm, 2), crop_mm=(wid, hgt), agree=agree)
 
 
 def random_view(img: np.ndarray, rng: np.random.Generator, scale: tuple, out_px: int):
@@ -637,6 +679,7 @@ def write_readme(out: Path, s: Scan, info: dict) -> None:
     k = info.get(8, {})
     sw = info.get(7, {})
     ss = info.get(5, {})
+    m4 = info.get(4, {})
     lines = [
         "# Background-chapter figures",
         "",
@@ -703,18 +746,30 @@ def write_readme(out: Path, s: Scan, info: dict) -> None:
         "spike at −1024 HU is the padding outside the reconstruction circle).",
         f"Bone band {BONE_HU[0]:.0f}–{BONE_HU[1]:.0f} HU is a textbook approximation, not measured here.",
         "",
-        "### 4. `lung_mask` — lobe segmentation and model input region",
+        "### 4. `lung_mask` — lobe segmentation and model input",
         "",
-        "Suggested caption: *Lung segmentation and model input region. (a) Axial slice in the lung window",
+        "Suggested caption: *Lung segmentation and model input. (a) Axial slice in the lung window",
         "([−1350, 150] HU). (b) The same slice with the TotalSegmentator lobe segmentation overlaid (right",
         "lung: upper, middle, lower lobe; left lung: upper, lower lobe). The blue outline is the lung mask",
-        "dilated by 5 mm, the region the models see; everything outside it is set to a constant.*",
+        "dilated by 5 mm, the region the models see. (c) What the model actually receives at this position:",
+        "the CT resampled to 2.5 mm voxels and set to 0 (black) outside the dilated mask.*",
         "",
-        f"Provenance: z = {s.z}, the same slice in both panels, cropped to the body; window [−1350, 150] HU.",
-        "Orientation labels and the 2 cm scale bar are on (a) only; both panels have the same scale.",
+        f"Provenance: z = {s.z}, the same slice in (a) and (b), cropped to the body; window [−1350, 150] HU.",
+        "Orientation labels and the 2 cm scale bar are on (a) only; all three panels have the same scale",
+        "and the same radiological orientation (rows anterior → posterior, columns patient right → left).",
         "(b): lobe overlay alpha 0.45, thin white outline of the undilated lobes. The blue outline is the real S2 model input mask",
         "(`data/cache/lungs_u8.npy` > 0: lobes resampled to 2.5 mm, ≥ 0.5, binary dilation 2 voxels = 5 mm",
         f"with the 6-connected element), mapped back to the native slice by nearest neighbour (as in S8-full).",
+        f"(c): `data/cache/lungs_u8.npy` row {m4.get('cache_row')} (this participant's `row` in `data/cohort.csv`),",
+        f"cache z-index {m4.get('cache_z')} of 0–{GRID[2] - 1}: the 2.5 mm slice whose centre is nearest to native slice",
+        f"z = {s.z} (index = round((z − offset_z) / 1.25), offset = lung-bbox centre − (grid − 1) / 2 × step, as in",
+        f"S2), {m4.get('cache_dz_mm')} mm from it. Shown as stored: uint8 0–255 on a linear grey scale, 0 (outside the",
+        "mask, and outside the 360 × 320 mm box) black, 1–255 = [−1350, 150] HU. Upscaled ×10 by nearest",
+        "neighbour (np.kron), no smoothing, and placed by its physical extent on the same 1 mm display grid",
+        f"as (a)/(b). Check: sampling (c) at every display pixel gives (b)'s mask on {m4.get('agree', 0):.2%} of pixels;",
+        "the script asserts the rest are pixels exactly on a 2.5 mm voxel edge (rounding ties).",
+        f"At 16 cm each panel is {WIDTH / (3 + 2 * 0.03) / CM:.1f} cm wide (a {m4.get('crop_mm', ('?',))[0]} mm wide field), so one 2.5 mm voxel prints",
+        "at about 0.4 mm: visible as steps along the mask edge rather than as a grid.",
         "",
         "### 5. `ssl_views` — self-supervised views",
         "",
