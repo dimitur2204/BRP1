@@ -130,9 +130,19 @@ Split: train 11,442 / 724 events, val 2,451 / 155, test 2,452 / 155.
 The origin is the scan, not randomisation (the T0 scan is a median 5 days
 later), because the image is what the model sees. `scr_days0` is missing for
 145 participants, who get 0. Median follow-up is 6.6 years. Median time to
-diagnosis is 2.2 years. **27% of cancers are diagnosed within a year of T0**,
-most of them screen-detected on that same scan. Those cases are partly a
+diagnosis is 2.2 years. **27% of cancers are diagnosed within a year of T0**
+(282 of 1,034), and 254 of them (90%) followed a positive T0 screen (`prsn`
+`can_scr` = 1 with `cancyr` = 0, NLST's link from diagnosis to screen); 10 followed
+a positive T1 screen and 18 a negative screen. Those cases are partly a
 detection task, so S5 also reports C among patients still at risk at 1 year.
+
+**Cohort characteristics (report Table 2).** `lungcancer/figures/table_cohort.py`
+writes `results/cohort/table2_characteristics.csv` (all / lung cancer / no lung
+cancer: age, sex, race, smoking, T0 screen result, radiologist-recorded T0
+emphysema (`ctab` code 59) and nodule ≥ 4 mm (code 51), median follow-up and time
+to diagnosis) and `results/cohort/year1_cancers.csv` (the numbers above). A
+participant without a T0 `ctab` row for a code counts as "not recorded". 16,342 of
+16,345 have a T0 record in the `screen` table.
 
 **Image QC (S3)**, from S2's per-patient measurements:
 

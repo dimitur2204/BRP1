@@ -55,7 +55,7 @@ lungcancer/              the Python package (run every script with python -m fro
   clinical/              Plamen: published thymic-health score (S11), T0 findings (S13)
   anomaly/               S10 token embedding, S11 anomaly scores, S12 features, S13 controls, S15 pilot
   compare/               M1 snapshot + M2 every-model comparison (registry.py lists the models)
-  figures/               report figures (background chapter, CV ladder)
+  figures/               report figures (background chapter, CV ladder) and cohort table (Table 2)
 slurm/                   sbatch scripts (GenomeDK), one per GPU/array stage
 configs/dino/            config for the 3D DINO pretraining
 tests/                   unit tests for C-index, Cox loss, paired ΔC, encoding, augmentation

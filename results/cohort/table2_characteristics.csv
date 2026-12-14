@@ -1,0 +1,11 @@
+characteristic,all,lung cancer,no lung cancer
+n,"16,345","1,034","15,311"
+"age, years, mean (SD)",61.4 (5.0),63.5 (5.3),61.3 (5.0)
+"male, %",59.6,60.2,59.6
+"white, %",91.5,91.5,91.5
+"current smoker, %",48.2,58.7,47.5
+"T0 screen positive, %",28.1,58.6,26.0
+"T0 emphysema recorded by the radiologist, %",30.8,45.8,29.8
+"T0 non-calcified nodule >= 4 mm, %",27.7,58.2,25.7
+"follow-up from T0, years, median",6.6,2.2,6.6
+"time to diagnosis from T0, years, median",,2.2,
