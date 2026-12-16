@@ -33,7 +33,7 @@ ROWS = [  # (label, S9 run name)
     ("DINOv3-L, full chest, 3 windows, 1 mm", "cv_fct_3win_1mm"),
     ("MedDINOv3 (CT-pretrained), full chest, 1 mm", "cv_med_1mm"),
     ("MedDINOv3, full chest, 0.5 mm", "cv_med_0p5mm"),
-    ("MedDINOv3 + our NLST SSL, full chest, 1 mm", "cv_medssl_1mm"),
+    ("MedDINOv3 + NLST SSL, full chest, 1 mm", "cv_medssl_1mm"),
 ]
 SERIES = [("", "#2a6fdb", 0.13, "image only"), ("_clin5", "#e07b24", -0.13, "image + clinical-5")]
 
